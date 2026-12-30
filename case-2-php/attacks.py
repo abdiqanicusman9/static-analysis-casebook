@@ -144,21 +144,35 @@ def crack_stored_passwords(site):
     return hit is not None, "MD5, found with a word list" if hit else f"after one login: {stored[:7]}…, no longer MD5"
 
 
-def script_in_login_page(site):
+def login_page(site, email, answer=None):
+    """Uses the real login page in Chrome. With answer, the server's reply is replaced."""
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page()
+        if answer:
+            page.route("**/ajax.php*", lambda r: r.fulfill(status=200, content_type="text/html", body=answer))
         page.goto(f"{site}/login.php")
         page.wait_for_function("window.jQuery")
-        page.fill("[name=email]", "'<img src=x onerror=window.ran=1>")
+        page.fill("[name=email]", email)
         page.fill("[name=password]", "x")
         page.click("button")
         page.wait_for_selector(".alert")
         page.wait_for_timeout(500)
-        ran = page.evaluate("window.ran === 1")
+        ran, shown = page.evaluate("[window.ran === 1, document.querySelector('.alert').innerHTML]")
         browser.close()
-    return ran, "the script ran" if ran else "shown as text or not at all"
+    return ran, "the script ran" if ran else "it stayed text" if "&lt;img" in shown else "the message doesn't contain it"
+
+
+SCRIPT = "<img src=x onerror=window.ran=1>"
+
+
+def script_through_an_error(site):
+    return login_page(site, "'" + SCRIPT)
+
+
+def script_in_a_server_message(site):
+    return login_page(site, "x", answer="Unknown user " + SCRIPT)
 
 
 # Normal use has to keep working. These should succeed on both versions.
@@ -195,7 +209,8 @@ ATTACKS = [
     ("Delete every account with one request", "CWE-89", delete_everyone),
     ("Change every account with one request", "CWE-89", rename_everyone),
     ("Clerk becomes admin", "CWE-915, CWE-862", make_myself_admin),
-    ("Run a script in the login page", "CWE-79", script_in_login_page),
+    ("Run a script through an error message", "CWE-79", script_through_an_error),
+    ("Run a script if the server repeats input", "CWE-79", script_in_a_server_message),
     ("Another website deletes an account", "CWE-352", forged_request),
     ("Learn paths and SQL from an error", "CWE-209", read_error_message),
     ("Register with the password 123", "CWE-521", weak_password),
