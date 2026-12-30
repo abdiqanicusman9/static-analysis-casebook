@@ -11,7 +11,7 @@ $('#login-form').submit(function (e) {
     $.post('ajax.php?action=login', $(this).serialize()).always(function (r, how) {
         var resp = how === 'success' ? r : r.responseText;
         if (resp == 1) { location.href = 'index.php'; return; }
-        $('#login-form').prepend('<div class="alert alert-danger">' + resp + '</div>');   // report
+        $('#login-form').prepend('<div class="alert alert-danger">' + resp + '</div>');   // original
     });
 });
 </script>

@@ -1,6 +1,6 @@
 <?php
-// The lines marked "report" are the ones in my 2025 report. The rest is a small rebuild around them.
-ini_set('display_errors', 1);                                                         // report
+// The lines marked "original" are from the reviewed system. The rest is a small rebuild around them.
+ini_set('display_errors', 1);                                                         // original
 Class Action {
     private $db;
 
@@ -9,7 +9,7 @@ Class Action {
         $this->db = $conn;
     }
 
-    function login(){                                                                 // report
+    function login(){                                                                 // original
         extract($_POST);
         $qry = $this->db->query("SELECT *,concat(fullname) as name FROM users where email = '".$email."' and password = '".md5($password)."' ");
         if($qry->num_rows > 0){
@@ -30,7 +30,7 @@ Class Action {
             if($k != 'id')
                 $data .= ($data ? ", " : "") . "$k='$v'";
         }
-        if (empty($id)) {                                                             // report
+        if (empty($id)) {                                                             // original
             $save = $this->db->query("INSERT INTO users SET $data");
         } else {
             $save = $this->db->query("UPDATE users SET $data WHERE id = $id");
@@ -40,7 +40,7 @@ Class Action {
         }
     }
 
-    function delete_user(){                                                           // report
+    function delete_user(){                                                           // original
         extract($_POST);
         $delete = $this->db->query("DELETE FROM users where id = ".$id);
         if($delete)

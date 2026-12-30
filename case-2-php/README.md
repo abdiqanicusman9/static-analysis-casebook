@@ -1,8 +1,21 @@
 # Case 2: the inventory login
 
-In 2025 I read `admin_class.php`, `login.php` and `registration.php` of a PHP and MySQL inventory system and reported five kinds of weaknesses. In 2026 I rebuilt the reported lines as a small app, so the weaknesses can be shown instead of claimed. All results are from PHP 8.3 with MySQL ([results.json](results.json)).
+I reviewed `admin_class.php`, `login.php` and `registration.php` of a PHP and MySQL inventory system. Then I rebuilt the weak lines as a small app and attacked it, so that every finding is shown and not only claimed. All results are from PHP 8.3 with MySQL ([results.json](results.json)).
 
-The lines marked `// report` in [vulnerable](vulnerable) come from my report. The rest is my own filling, for example how `$data` is put together in `save_user()`, because the report doesn't show it.
+| | Finding | Severity | Repair |
+|---|---|---|---|
+| 1 | Anybody can log in as admin, then change or delete every account (CWE-89) | Critical | prepared statements |
+| 2 | Any user can become admin (CWE-915, CWE-862) | High | accept named fields only, check the role |
+| 3 | Another website can act as the admin (CWE-352) | High | a token, checked on every request |
+| 4 | Passwords are stored as MD5 (CWE-916) | Medium | `password_hash()`, old ones replaced at login |
+| 5 | The password 123 is accepted (CWE-521) | Medium | check on the server |
+| 6 | Errors show SQL and file paths (CWE-209) | Medium | write them to the log only |
+| 7 | The session number survives the login (CWE-384) | Medium | new number at login |
+| 8 | Server messages go into the page as HTML (CWE-79) | Low for now | insert them as text |
+
+The severity is my own rating, from the possible damage and what an attacker needs first. Number 1 has to be repaired before anything else, because it needs no account at all.
+
+The lines marked `// original` in [vulnerable](vulnerable) come from the reviewed system. The rest is my own filling, for example how `$data` is put together in `save_user()`, because I no longer have the whole code.
 
 ## SQL injection (CWE-89)
 
@@ -16,7 +29,7 @@ The repair is a prepared statement. The database gets the query and the values s
 
 ## Too much from the form (CWE-915, CWE-862)
 
-`extract($_POST)` turns every field of a request into a variable, and `save_user()` writes whatever fields arrive. A clerk who adds `role=admin` to the form becomes admin. The fixed version names the fields it accepts and checks who is asking. This wasn't in my 2025 report.
+`extract($_POST)` turns every field of a request into a variable, and `save_user()` writes whatever fields arrive. A clerk who adds `role=admin` to the form becomes admin. The fixed version names the fields it accepts and checks who is asking. I missed this in my first review.
 
 ## Script in the page (CWE-79)
 
@@ -24,25 +37,25 @@ The repair is a prepared statement. The database gets the query and the values s
 $('#login-form').prepend('<div class="alert alert-danger">' + resp + '</div>');
 ```
 
-I reported this as a hole. The test in a real Chrome gives a more careful answer. My attempt to bring in a script through the login's own error message **failed**. But when the server's answer contains what the visitor typed, the script runs. So the line is a trap waiting for the next change on the server. `.text(resp)` closes it.
+At first I rated this as an open hole. The test in a real Chrome gives a more careful answer. My attempt to bring in a script through the login's own error message **failed**. But when the server's answer contains what the visitor typed, the script runs. So the line is a trap waiting for the next change on the server. `.text(resp)` closes it.
 
 ## Requests from other websites (CWE-352)
 
-Nothing in a request proves that it comes from the app's own page, so another website can make the admin's browser delete an account. My 2025 fix created a token and forgot to check it, which protects nobody. The fixed version compares it on every request.
+Nothing in a request proves that it comes from the app's own page, so another website can make the admin's browser delete an account. My first fix created a token and forgot to check it, which protects nobody. The fixed version compares it on every request.
 
 ## Errors that talk (CWE-209)
 
-My report blamed the message "Invalid email or password". That was wrong: it's a good message, and my "after" screenshot had the same one. The real leak was one line higher up: `ini_set('display_errors', 1)`. A single `'` as email shows the SQL error, the path of the file and the line number.
+My first review blamed the message "Invalid email or password". That was wrong: it's a good message, and my "after" screenshot had the same one. The real leak was one line higher up: `ini_set('display_errors', 1)`. A single `'` as email shows the SQL error, the path of the file and the line number.
 
 ## Passwords (CWE-521, CWE-916)
 
-Registration accepted `123`, because only the browser checked. The strength rule from my report now runs on the server.
+Registration accepted `123`, because only the browser checked. The strength rule now runs on the server.
 
 Reading both files side by side shows something else. Registration stores `password_hash()`, the login compares `md5()`. If both use the same table, as in my rebuild, nobody who registers can ever log in. And MD5 is so fast that common passwords are found at once. The fixed login uses `password_verify()` and replaces old MD5 passwords when their owner logs in.
 
 ## Same session before and after login (CWE-384)
 
-The session number doesn't change at login. Whoever plants a number in somebody's browser beforehand is logged in with them. `session_regenerate_id(true)` ends that. Also new in 2026.
+The session number doesn't change at login. Whoever plants a number in somebody's browser beforehand is logged in with them. `session_regenerate_id(true)` ends that. I missed this one the first time too.
 
 ## Run it
 

@@ -51,7 +51,7 @@ A small trojan that installs itself as a service and opens a web address, most l
 
 The [YARA rules](rules/sample_01_02.yar) find the packed file, the unpacked one, and as a hunting rule any UPX-packed program that can install a service and go online.
 
-## Corrections to my 2025 report
+## What I got wrong at first
 
 - **VirtualAlloc and VirtualProtect are not evidence against the trojan.** I had listed VirtualAlloc as one of three malicious functions. It belongs to UPX, which also packs honest programs.
 - **"Remote access trojan" was a guess.** Nothing I saw supports remote control. The scanners say clicker and downloader.
