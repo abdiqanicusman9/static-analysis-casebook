@@ -1,0 +1,163 @@
+{
+  "attacks": [
+    {
+      "attack": "Log in without a password",
+      "weakness": "CWE-89",
+      "vulnerable": {
+        "worked": true,
+        "seen": "Signed in as Test Admin, admin"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "still logged out"
+      }
+    },
+    {
+      "attack": "Delete every account with one request",
+      "weakness": "CWE-89",
+      "vulnerable": {
+        "worked": true,
+        "seen": "0 of 3 accounts left"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "3 of 3 accounts left"
+      }
+    },
+    {
+      "attack": "Change every account with one request",
+      "weakness": "CWE-89",
+      "vulnerable": {
+        "worked": true,
+        "seen": "3 of 3 accounts changed"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "0 of 3 accounts changed"
+      }
+    },
+    {
+      "attack": "Clerk becomes admin",
+      "weakness": "CWE-915, CWE-862",
+      "vulnerable": {
+        "worked": true,
+        "seen": "the clerk is now admin"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "the clerk is now staff"
+      }
+    },
+    {
+      "attack": "Run a script through an error message",
+      "weakness": "CWE-79",
+      "vulnerable": {
+        "worked": false,
+        "seen": "the message doesn't contain it"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "the message doesn't contain it"
+      }
+    },
+    {
+      "attack": "Run a script if the server repeats input",
+      "weakness": "CWE-79",
+      "vulnerable": {
+        "worked": true,
+        "seen": "the script ran"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "it stayed text"
+      }
+    },
+    {
+      "attack": "Another website deletes an account",
+      "weakness": "CWE-352",
+      "vulnerable": {
+        "worked": true,
+        "seen": "answer 200, account 3 deleted"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "answer 403, account 3 still there"
+      }
+    },
+    {
+      "attack": "Learn paths and SQL from an error",
+      "weakness": "CWE-209",
+      "vulnerable": {
+        "worked": true,
+        "seen": "shows SQL error, file path, line number"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "shows “Invalid email or password.”"
+      }
+    },
+    {
+      "attack": "Register with the password 123",
+      "weakness": "CWE-521",
+      "vulnerable": {
+        "worked": true,
+        "seen": "account made with password 123"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "refused"
+      }
+    },
+    {
+      "attack": "Keep a session number through login",
+      "weakness": "CWE-384",
+      "vulnerable": {
+        "worked": true,
+        "seen": "same session number before and after login"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "new session number after login"
+      }
+    },
+    {
+      "attack": "Guess stored passwords quickly",
+      "weakness": "CWE-916",
+      "vulnerable": {
+        "worked": true,
+        "seen": "MD5, found with a word list"
+      },
+      "fixed": {
+        "worked": false,
+        "seen": "after one login: $2y$10$…, no longer MD5"
+      }
+    }
+  ],
+  "normal": [
+    {
+      "use": "Log in with the right password",
+      "vulnerable": true,
+      "fixed": true
+    },
+    {
+      "use": "Wrong password is refused",
+      "vulnerable": true,
+      "fixed": true
+    },
+    {
+      "use": "Edit one account, with an apostrophe in the name",
+      "vulnerable": false,
+      "fixed": true
+    },
+    {
+      "use": "Delete one account",
+      "vulnerable": true,
+      "fixed": true
+    },
+    {
+      "use": "Register, then log in",
+      "vulnerable": false,
+      "fixed": true
+    }
+  ]
+}

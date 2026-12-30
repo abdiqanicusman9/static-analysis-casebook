@@ -1,0 +1,57 @@
+{
+  "plain": {
+    "size": 44544,
+    "packed": false,
+    "reasons": [],
+    "packer_imports": [],
+    "program_imports": 62,
+    "notable": [
+      "CreateServiceA",
+      "InternetOpenA",
+      "InternetOpenUrlA",
+      "StartServiceCtrlDispatcherA",
+      "VirtualProtect"
+    ],
+    "yara": []
+  },
+  "packed": {
+    "size": 23040,
+    "packed": true,
+    "reasons": [
+      "sections are called UPX0, UPX1, UPX2",
+      "UPX0 is empty in the file but gets 49,152 bytes of memory that can be written and run",
+      "the program starts in UPX1, which it can also overwrite",
+      "UPX1 looks compressed or encrypted (entropy 7.86)",
+      "only 7 imports, and two of them are for finding more later"
+    ],
+    "packer_imports": [
+      "LoadLibraryA",
+      "ExitProcess",
+      "GetProcAddress",
+      "VirtualProtect"
+    ],
+    "program_imports": 3,
+    "notable": [
+      "CreateServiceA",
+      "InternetOpenA"
+    ],
+    "yara": [
+      "UPX_Packed_Service_With_Internet"
+    ]
+  },
+  "back": {
+    "size": 44544,
+    "packed": false,
+    "reasons": [],
+    "packer_imports": [],
+    "program_imports": 62,
+    "notable": [
+      "CreateServiceA",
+      "InternetOpenA",
+      "InternetOpenUrlA",
+      "StartServiceCtrlDispatcherA",
+      "VirtualProtect"
+    ],
+    "yara": []
+  }
+}
