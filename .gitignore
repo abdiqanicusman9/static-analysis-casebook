@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# never put samples in here
+*.exe
+*.dll
+*.bin

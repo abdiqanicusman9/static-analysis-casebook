@@ -1,0 +1,41 @@
+{
+  "source": "Read off my PEStudio 9.61 and VirusTotal screenshots of 7 November 2025",
+  "name": "sample_01-02.exe",
+  "other_name_on_virustotal": "Lab01-02.exe",
+  "sha256": "c876a332d7dd8da331cb8eee7ab7bf32752834d4b2b54eaa362674a2a48f64a6",
+  "imphash": "096aa05b8a2e1f2dc66fc73a1a978a7b",
+  "size": 3072,
+  "entropy": 5.25,
+  "compiler_stamp": "2011-01-19 16:10:41",
+  "signature": "Microsoft Linker 6.0 | UPX v0.8X | Visual Studio 6.0",
+  "entry_point": "0x5410",
+  "entry_section": "UPX1",
+  "self_modifying_sections": ["UPX0", "UPX1"],
+  "imports": [
+    ["KERNEL32.DLL", "LoadLibraryA", "0x60C8"],
+    ["KERNEL32.DLL", "GetProcAddress", "0x60D6"],
+    ["KERNEL32.DLL", "VirtualProtect", "0x60E6"],
+    ["KERNEL32.DLL", "VirtualAlloc", "0x60F6"],
+    ["KERNEL32.DLL", "VirtualFree", "0x6104"],
+    ["KERNEL32.DLL", "ExitProcess", "0x6112"],
+    ["ADVAPI32.dll", "CreateServiceA", "0x6120"],
+    ["MSVCRT.dll", "exit", "0x6130"],
+    ["WININET.dll", "InternetOpenA", "0x6136"]
+  ],
+  "strings": {
+    "0x3DB": "3.04",
+    "0x3E0": "UPX!",
+    "0x5FB": "MalService",
+    "0x609": "sHGL345",
+    "0x611": "http://w",
+    "0x621": "warean",
+    "0x628": "ysisbook.co",
+    "0x636": "om#Int6net Explo!r 8FEI"
+  },
+  "virustotal": {
+    "detections": "58/72",
+    "scan_date": "2025-11-05 12:29:33",
+    "family_labels": ["ulise", "startpage", "trojanclicker"],
+    "tags": ["peexe", "checks-user-input", "checks-disk-space", "long-sleeps", "detect-debug-environment", "upx", "idle", "via-tor"]
+  }
+}

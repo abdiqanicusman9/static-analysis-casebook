@@ -1,0 +1,9 @@
+{
+  "programs": 600,
+  "skipped": 0,
+  "called_packed": [],
+  "imports_read": 93962,
+  "imphash_same": 600,
+  "imphash_differs": [],
+  "differs_without_numbered_imports": []
+}

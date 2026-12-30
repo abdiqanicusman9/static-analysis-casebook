@@ -1,0 +1,64 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  case-1:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest pefile yara-python pysigma
+      - run: python -m pytest -q tests
+
+  real-upx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -qy upx-ucl gcc-mingw-w64-i686
+      - run: upx --version | head -1 && python3 tests/upx_check.py upx-check.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upx-check
+          path: upx-check.json
+
+  case-2:
+    runs-on: ubuntu-latest
+    env:
+      DB_USER: root
+      DB_PASS: root
+      DB_NAME: casebook
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mysqli
+          coverage: none
+      - run: pip install playwright --break-system-packages
+      - name: Start MySQL and both versions of the app
+        run: |
+          sudo systemctl start mysql
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE casebook"
+          php -v | head -1
+          php -S 127.0.0.1:8001 -t case-2-php/vulnerable > vulnerable.log 2>&1 &
+          php -S 127.0.0.1:8002 -t case-2-php/fixed > fixed.log 2>&1 &
+          sleep 2
+      - name: Attack both
+        run: python3 case-2-php/attacks.py http://127.0.0.1:8001 http://127.0.0.1:8002 --json results.json
+      - if: failure()
+        run: tail -30 vulnerable.log fixed.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: attack-results
+          path: results.json

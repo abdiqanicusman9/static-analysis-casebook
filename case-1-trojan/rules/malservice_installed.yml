@@ -1,0 +1,25 @@
+title: Service From Sample 01-02 Installed
+id: 5f0c3b1e-6f0a-4f3e-9a53-2f6f3b8f7d41
+status: experimental
+description: >
+    The packed trojan from case 1 carries the name MalService and can create a Windows service.
+    Windows records every new service as event 7045.
+references:
+    - https://attack.mitre.org/techniques/T1543/003/
+author: Abdikani Osman
+date: 2026-12-30
+tags:
+    - attack.persistence
+    - attack.t1543.003
+logsource:
+    product: windows
+    service: system
+detection:
+    selection:
+        Provider_Name: Service Control Manager
+        EventID: 7045
+        ServiceName: MalService
+    condition: selection
+falsepositives:
+    - Practice machines that run the same training sample
+level: high
